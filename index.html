@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Kadirat – Prototype</title>
+<style>
+/* Prototype léger : aucune police externe, aucune image, aucun traceur. Couleurs provisoires en attendant la charte. */
+:root {
+  --plum: #5B2C83;
+  --plum-dark: #43205F;
+  --plum-soft: #F1EAF7;
+  --rose: #C2185B;
+  --ink: #1F1A24;
+  --muted: #5E5767;
+  --line: #E4DFEA;
+  --bg: #FFFFFF;
+  --bg-alt: #F8F6FA;
+  --exit: #B3261E;
+  --radius: 10px;
+  --font: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-ar: "Segoe UI", Tahoma, "Noto Sans Arabic", "Geeza Pro", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; font-family: var(--font); color: var(--ink); background: var(--bg); line-height: 1.6; font-size: 16px; }
+html[lang="ar"] body { font-family: var(--font-ar); font-size: 17px; line-height: 1.8; }
+a { color: var(--plum); }
+img, svg { max-width: 100%; }
+.container { max-width: 1120px; margin: 0 auto; padding-inline: max(16px, 4vw); }
+:focus-visible { outline: 3px solid var(--rose); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Bandeau prototype */
+.proto { background: #FFF4D6; color: #5A4300; font-size: 13px; text-align: center; padding: 6px 16px; border-bottom: 1px solid #EBD9A6; }
+
+/* Sortie rapide */
+.exit {
+  position: fixed; inset-block-start: 12px; inset-inline-end: 12px; z-index: 50;
+  display: flex; flex-direction: column; align-items: center;
+  background: var(--exit); color: #fff; border: 0; border-radius: 999px; padding: 10px 18px;
+  font: inherit; font-weight: 700; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.2);
+}
+.exit small { font-weight: 400; font-size: 11px; opacity: .9; }
+.exit:hover { background: #8C1D17; }
+
+/* En-tête */
+header.site { border-bottom: 1px solid var(--line); background: var(--bg); position: sticky; top: 0; z-index: 40; }
+.head { display: flex; align-items: center; gap: 24px; min-height: 76px; padding-inline-end: 150px; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
+.mark { width: 40px; height: 40px; border-radius: 50%; background: var(--plum); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 20px; }
+.brand b { display: block; font-size: 19px; line-height: 1.1; }
+.brand span { display: block; font-size: 12px; color: var(--muted); }
+nav.main { margin-inline-start: auto; }
+nav.main ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 4px; flex-wrap: wrap; }
+nav.main a { display: block; padding: 8px 10px; border-radius: 6px; text-decoration: none; color: var(--ink); font-size: 15px; }
+nav.main a:hover { background: var(--plum-soft); }
+nav.main a.help { background: var(--rose); color: #fff; font-weight: 600; }
+.langs { display: flex; gap: 2px; border: 1px solid var(--line); border-radius: 8px; padding: 2px; }
+.langs button { border: 0; background: transparent; font: inherit; font-size: 13px; font-weight: 600; padding: 5px 8px; border-radius: 6px; cursor: pointer; color: var(--muted); }
+.langs button[aria-pressed="true"] { background: var(--plum); color: #fff; }
+.burger { display: none; margin-inline-start: auto; border: 1px solid var(--line); background: var(--bg); border-radius: 8px; padding: 8px 10px; font: inherit; cursor: pointer; }
+@media (max-width: 980px) {
+  .head { flex-wrap: wrap; padding-block: 10px; padding-inline-end: 0; }
+  .burger { display: block; }
+  nav.main { display: none; width: 100%; order: 5; }
+  nav.main.open { display: block; }
+  nav.main ul { flex-direction: column; }
+  .exit { inset-block-start: auto; inset-block-end: 14px; }
+}
+
+/* Sections */
+section { padding-block: 56px; }
+section.alt { background: var(--bg-alt); }
+h1, h2, h3 { line-height: 1.25; margin: 0 0 12px; }
+h2 { font-size: clamp(24px, 3vw, 30px); }
+.lead { color: var(--muted); max-width: 62ch; margin: 0 0 28px; }
+.tag { display: inline-block; font-size: 12px; font-weight: 600; color: var(--plum); background: var(--plum-soft); border-radius: 999px; padding: 2px 10px; margin-block-end: 8px; }
+
+.hero { background: linear-gradient(180deg, var(--plum-soft), var(--bg)); padding-block: 72px 56px; }
+.hero-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 40px; align-items: center; }
+.hero h1 { font-size: clamp(30px, 4.6vw, 48px); color: var(--plum-dark); }
+.hero p { font-size: 18px; color: var(--muted); max-width: 52ch; }
+.ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-block-start: 24px; }
+.btn { display: inline-block; padding: 13px 22px; border-radius: 8px; font-weight: 700; text-decoration: none; border: 2px solid var(--plum); }
+.btn.primary { background: var(--rose); border-color: var(--rose); color: #fff; }
+.btn.ghost { color: var(--plum); background: transparent; }
+.help-card { background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; box-shadow: 0 6px 24px rgba(91,44,131,.08); }
+.help-card h2 { font-size: 20px; }
+.help-card .num { font-size: 34px; font-weight: 800; color: var(--rose); letter-spacing: .02em; direction: ltr; unicode-bidi: isolate; }
+.help-card p { margin: 4px 0 12px; color: var(--muted); font-size: 15px; }
+@media (max-width: 820px) { .hero-grid { grid-template-columns: 1fr; } }
+
+.grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+@media (max-width: 900px) { .grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid3 { grid-template-columns: 1fr; } }
+@media (max-width: 520px) { .grid4 { grid-template-columns: 1fr; } }
+.card { background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; display: flex; flex-direction: column; gap: 6px; }
+.card h3 { font-size: 18px; }
+.card p { margin: 0; color: var(--muted); font-size: 15px; }
+.card a.more { margin-block-start: auto; padding-block-start: 10px; font-weight: 600; text-decoration: none; }
+.icon { width: 44px; height: 44px; border-radius: 10px; background: var(--plum-soft); display: grid; place-items: center; margin-block-end: 6px; }
+.icon svg { width: 24px; height: 24px; stroke: var(--plum); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.thumb { height: 120px; border-radius: 8px; background: repeating-linear-gradient(135deg, var(--plum-soft) 0 12px, #E9DFF2 12px 24px); margin-block-end: 8px; }
+.date { font-size: 13px; color: var(--muted); }
+.res { display: flex; align-items: center; gap: 14px; }
+.res .ftype { flex: none; width: 48px; height: 56px; border-radius: 6px; background: var(--plum); color: #fff; display: grid; place-items: center; font-size: 12px; font-weight: 700; }
+.partners { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 900px) { .partners { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.partners div { height: 64px; border: 1px dashed #CFC6D8; border-radius: 8px; display: grid; place-items: center; color: var(--muted); font-size: 13px; text-align: center; padding: 6px; }
+
+.newsletter { background: var(--plum); color: #fff; border-radius: var(--radius); padding: 32px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: center; }
+.newsletter p { margin: 0; opacity: .9; }
+.newsletter form { display: flex; gap: 8px; flex-wrap: wrap; }
+.newsletter input { flex: 1 1 200px; padding: 12px 14px; border-radius: 8px; border: 0; font: inherit; }
+.newsletter button { padding: 12px 18px; border-radius: 8px; border: 0; background: var(--rose); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.newsletter .msg { flex-basis: 100%; font-size: 14px; min-height: 1.4em; }
+@media (max-width: 820px) { .newsletter { grid-template-columns: 1fr; } }
+
+footer { background: var(--plum-dark); color: #EDE6F3; padding-block: 40px 90px; font-size: 15px; }
+footer a { color: #fff; }
+.foot { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 28px; }
+@media (max-width: 820px) { .foot { grid-template-columns: 1fr; } }
+footer h3 { font-size: 16px; }
+footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.ltr { direction: ltr; unicode-bidi: isolate; }
+
+/* Page Besoin d'aide */
+.view[hidden] { display: none; }
+.numbers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-block: 24px 40px; }
+@media (max-width: 700px) { .numbers { grid-template-columns: 1fr; } }
+.numbers .card .num { font-size: 30px; font-weight: 800; color: var(--rose); direction: ltr; unicode-bidi: isolate; text-decoration: none; }
+.tips { display: grid; gap: 12px; padding: 0; list-style: none; }
+.tips li { background: var(--bg-alt); border-inline-start: 4px solid var(--plum); padding: 14px 16px; border-radius: 6px; }
+.note { font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<div class="proto" data-i18n="proto">Prototype non officiel : proposition de site pour l'Association Kadirat, réalisée dans le cadre d'un appel d'offres. Contenus et numéros d'exemple.</div>
+
+<button class="exit" id="exit" type="button" aria-describedby="exitHint">
+  <span data-i18n="exit">Quitter le site</span>
+  <small id="exitHint" data-i18n="exitHint">ou touche Échap</small>
+</button>
+
+<header class="site">
+  <div class="container head">
+    <a class="brand" href="#accueil" aria-label="Kadirat">
+      <span class="mark" aria-hidden="true">K</span>
+      <span><b data-i18n="brand">Kadirat</b><span data-i18n="brandTag">Association féministe · Ben Arous</span></span>
+    </a>
+    <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="nav" data-i18n="menu">Menu</button>
+    <nav class="main" id="nav" aria-label="Menu principal">
+      <ul>
+        <li><a href="#accueil" data-i18n="navAbout">Qui sommes-nous</a></li>
+        <li><a href="#actions" data-i18n="navActions">Nos actions</a></li>
+        <li><a href="#ressources" data-i18n="navResources">Ressources</a></li>
+        <li><a href="#actualites" data-i18n="navNews">Actualités</a></li>
+        <li><a href="#accueil" data-i18n="navOpps">Opportunités</a></li>
+        <li><a href="#contact" data-i18n="navContact">Contact</a></li>
+        <li><a href="#aide" class="help" data-i18n="navHelp">Besoin d'aide ?</a></li>
+      </ul>
+    </nav>
+    <div class="langs" role="group" aria-label="Langue">
+      <button type="button" data-lang="ar" lang="ar">عربي</button>
+      <button type="button" data-lang="fr" lang="fr">FR</button>
+      <button type="button" data-lang="en" lang="en">EN</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<!-- ===== ACCUEIL ===== -->
+<div class="view" id="view-home">
+  <section class="hero" id="accueil">
+    <div class="container hero-grid">
+      <div>
+        <h1 data-i18n="heroTitle">Ensemble contre les violences faites aux femmes</h1>
+        <p data-i18n="heroText">Kadirat écoute, oriente et accompagne les femmes victimes de violences, défend leurs droits et soutient leur autonomie économique.</p>
+        <div class="ctas">
+          <a class="btn primary" href="#aide" data-i18n="ctaHelp">Besoin d'aide ?</a>
+          <a class="btn ghost" href="#actions" data-i18n="ctaActions">Découvrir nos actions</a>
+        </div>
+      </div>
+      <aside class="help-card" aria-labelledby="hc-title">
+        <h2 id="hc-title" data-i18n="hcTitle">Vous êtes en danger ou vous avez besoin d'écoute ?</h2>
+        <div class="num">1899</div>
+        <p data-i18n="hcText">Ligne verte gratuite pour les femmes victimes de violences (numéro à confirmer).</p>
+        <a href="#aide" data-i18n="hcLink">Tous les numéros utiles et conseils de sécurité</a>
+      </aside>
+    </div>
+  </section>
+
+  <section id="actions">
+    <div class="container">
+      <h2 data-i18n="domainsTitle">Nos domaines d'intervention</h2>
+      <p class="lead" data-i18n="domainsLead">Quatre axes de travail, menés avec des partenaires nationaux et internationaux.</p>
+      <div class="grid4">
+        <article class="card">
+          <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg></div>
+          <h3 data-i18n="d1t">Lutte contre les violences basées sur le genre</h3>
+          <p data-i18n="d1d">Écoute, orientation et accompagnement des femmes victimes et de leur entourage.</p>
+          <a class="more" href="#actions" data-i18n="more">En savoir plus</a>
+        </article>
+        <article class="card">
+          <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div>
+          <h3 data-i18n="d2t">Autonomisation économique</h3>
+          <p data-i18n="d2d">Formations et soutien aux projets pour reprendre son indépendance.</p>
+          <a class="more" href="#actions" data-i18n="more">En savoir plus</a>
+        </article>
+        <article class="card">
+          <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M5 7h14M7 7l-3 7h6zM17 7l-3 7h6zM8 21h8"/></svg></div>
+          <h3 data-i18n="d3t">Accès à la justice</h3>
+          <p data-i18n="d3d">Information juridique et accompagnement dans les démarches, loi 58-2017.</p>
+          <a class="more" href="#actions" data-i18n="more">En savoir plus</a>
+        </article>
+        <article class="card">
+          <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l15-6v14L3 13zM7 13v5h3"/></svg></div>
+          <h3 data-i18n="d4t">Plaidoyer</h3>
+          <p data-i18n="d4d">Sensibiliser et faire évoluer les lois et les pratiques.</p>
+          <a class="more" href="#actions" data-i18n="more">En savoir plus</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="container">
+      <h2 data-i18n="projTitle">Projets à la une</h2>
+      <p class="lead" data-i18n="projLead">Exemples de présentation : les vrais projets seront saisis par l'équipe de Kadirat.</p>
+      <div class="grid3">
+        <article class="card"><div class="thumb" aria-hidden="true"></div><span class="tag" data-i18n="exemple">Exemple</span><h3 data-i18n="p1t">Écoute et orientation à Ben Arous</h3><p data-i18n="p1d">Un espace d'accueil pour informer et orienter les femmes victimes de violences.</p><a class="more" href="#actions" data-i18n="more">En savoir plus</a></article>
+        <article class="card"><div class="thumb" aria-hidden="true"></div><span class="tag" data-i18n="exemple">Exemple</span><h3 data-i18n="p2t">Femmes entrepreneures</h3><p data-i18n="p2d">Formations et accompagnement pour lancer une activité génératrice de revenus.</p><a class="more" href="#actions" data-i18n="more">En savoir plus</a></article>
+        <article class="card"><div class="thumb" aria-hidden="true"></div><span class="tag" data-i18n="exemple">Exemple</span><h3 data-i18n="p3t">Connaître la loi 58-2017</h3><p data-i18n="p3d">Ateliers de sensibilisation sur la loi relative à l'élimination de la violence à l'égard des femmes.</p><a class="more" href="#actions" data-i18n="more">En savoir plus</a></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="actualites">
+    <div class="container">
+      <h2 data-i18n="newsTitle">Actualités et événements</h2>
+      <div class="grid3">
+        <article class="card"><span class="date" data-i18n="n1date">25 novembre</span><h3 data-i18n="n1t">16 jours d'activisme contre les violences</h3><p data-i18n="n1d">Programme des activités de sensibilisation (exemple).</p></article>
+        <article class="card"><span class="date" data-i18n="n2date">Prochainement</span><h3 data-i18n="n2t">Atelier juridique ouvert au public</h3><p data-i18n="n2d">Vos droits face aux violences, expliqués simplement (exemple).</p></article>
+        <article class="card"><span class="date" data-i18n="n3date">Appel en cours</span><h3 data-i18n="n3t">Appel à candidatures : formatrices</h3><p data-i18n="n3d">Date limite affichée, retrait automatique à échéance (exemple).</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="ressources">
+    <div class="container">
+      <h2 data-i18n="resTitle">Ressources</h2>
+      <p class="lead" data-i18n="resLead">Guides, rapports et vidéos à consulter ou télécharger, classés par thème et par langue.</p>
+      <div class="grid3">
+        <article class="card res"><span class="ftype">PDF</span><div><h3 data-i18n="r1t">Guide : comprendre la loi 58-2017</h3><p data-i18n="r1d">Guide juridique · exemple</p></div></article>
+        <article class="card res"><span class="ftype">PDF</span><div><h3 data-i18n="r2t">Rapport d'activité</h3><p data-i18n="r2d">Rapport annuel · exemple</p></div></article>
+        <article class="card res"><span class="ftype" data-i18n="video">Vidéo</span><div><h3 data-i18n="r3t">Vidéo de sensibilisation</h3><p data-i18n="r3d">Lecture sans cookies · exemple</p></div></article>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <h2 data-i18n="partTitle">Partenaires et bailleurs</h2>
+      <div class="partners">
+        <div data-i18n="logo">Logo partenaire</div><div data-i18n="logo">Logo partenaire</div><div data-i18n="logo">Logo partenaire</div>
+        <div data-i18n="logo">Logo partenaire</div><div data-i18n="logo">Logo partenaire</div><div data-i18n="logo">Logo partenaire</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" style="padding-block-start:0">
+    <div class="container">
+      <div class="newsletter">
+        <div>
+          <h2 data-i18n="nlTitle">Restez informé·e</h2>
+          <p data-i18n="nlText">Une lettre par mois. Seule votre adresse email est demandée, et elle reste sur le site de Kadirat.</p>
+        </div>
+        <form id="nl" novalidate>
+          <label class="sr-only" for="nlEmail" data-i18n="nlLabel">Adresse email</label>
+          <input type="email" id="nlEmail" placeholder="email@exemple.tn">
+          <button type="submit" data-i18n="nlBtn">S'inscrire</button>
+          <span class="msg" id="nlMsg" role="status"></span>
+        </form>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ===== BESOIN D'AIDE ===== -->
+<div class="view" id="view-help" hidden>
+  <section>
+    <div class="container">
+      <a href="#accueil" data-i18n="back">← Retour à l'accueil</a>
+      <h1 style="margin-block-start:16px" data-i18n="helpTitle">Besoin d'aide ?</h1>
+      <p class="lead" data-i18n="helpIntro">Vous n'êtes pas seule. Ces services peuvent vous écouter et vous orienter, gratuitement et en toute confidentialité.</p>
+
+      <div class="numbers">
+        <div class="card"><h3 data-i18n="h1t">Ligne verte violences faites aux femmes</h3><a class="num" href="tel:1899">1899</a><p data-i18n="h1d">Gratuit, écoute et orientation</p></div>
+        <div class="card"><h3 data-i18n="h2t">Police secours</h3><a class="num" href="tel:197">197</a><p data-i18n="h2d">En cas de danger immédiat</p></div>
+        <div class="card"><h3 data-i18n="h3t">SAMU</h3><a class="num" href="tel:190">190</a><p data-i18n="h3d">Urgence médicale</p></div>
+        <div class="card"><h3 data-i18n="h4t">Association Kadirat</h3><span class="num">+216 00 000 000</span><p data-i18n="h4d">Accueil et accompagnement, numéro d'exemple</p></div>
+      </div>
+      <p class="note" data-i18n="numNote">Prototype : tous les numéros sont à vérifier avec Kadirat avant la mise en ligne.</p>
+
+      <h2 data-i18n="safeTitle">Naviguer en sécurité</h2>
+      <ul class="tips">
+        <li data-i18n="t1">Le bouton « Quitter le site » ou la touche Échap vous emmène immédiatement sur une page neutre.</li>
+        <li data-i18n="t2">Utilisez la navigation privée pour ne laisser aucune trace dans l'historique.</li>
+        <li data-i18n="t3">Si vous ne pouvez pas, effacez l'historique de votre navigateur après votre visite.</li>
+        <li data-i18n="t4">Si votre téléphone est surveillé ou partagé, appelez depuis un autre appareil si possible.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+</main>
+
+<footer>
+  <div class="container foot">
+    <div>
+      <h3 data-i18n="brand">Kadirat</h3>
+      <p data-i18n="footAbout">Association féministe tunisienne basée à Ben Arous, engagée contre les violences basées sur le genre.</p>
+    </div>
+    <div>
+      <h3 data-i18n="footHelp">Besoin d'aide maintenant ?</h3>
+      <ul>
+        <li><span data-i18n="h1t">Ligne verte violences faites aux femmes</span> : <a class="ltr" href="tel:1899">1899</a></li>
+        <li><span data-i18n="h2t">Police secours</span> : <a class="ltr" href="tel:197">197</a></li>
+        <li><a href="#aide" data-i18n="hcLink">Tous les numéros utiles et conseils de sécurité</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3 data-i18n="footInfo">Informations</h3>
+      <ul>
+        <li><a href="#accueil" data-i18n="legal">Mentions légales</a></li>
+        <li><a href="#accueil" data-i18n="privacy">Politique de confidentialité</a></li>
+        <li data-i18n="noTrack">Ce site n'utilise aucun cookie publicitaire.</li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var T = {
+    fr: {
+      proto: "Prototype non officiel : proposition de site pour l'Association Kadirat, réalisée dans le cadre d'un appel d'offres. Contenus et numéros d'exemple.",
+      exit: "Quitter le site", exitHint: "ou touche Échap", menu: "Menu",
+      brand: "Kadirat", brandTag: "Association féministe · Ben Arous",
+      navAbout: "Qui sommes-nous", navActions: "Nos actions", navResources: "Ressources", navNews: "Actualités", navOpps: "Opportunités", navContact: "Contact", navHelp: "Besoin d'aide ?",
+      heroTitle: "Ensemble contre les violences faites aux femmes",
+      heroText: "Kadirat écoute, oriente et accompagne les femmes victimes de violences, défend leurs droits et soutient leur autonomie économique.",
+      ctaHelp: "Besoin d'aide ?", ctaActions: "Découvrir nos actions",
+      hcTitle: "Vous êtes en danger ou vous avez besoin d'écoute ?", hcText: "Ligne verte gratuite pour les femmes victimes de violences (numéro à confirmer).", hcLink: "Tous les numéros utiles et conseils de sécurité",
+      domainsTitle: "Nos domaines d'intervention", domainsLead: "Quatre axes de travail, menés avec des partenaires nationaux et internationaux.",
+      d1t: "Lutte contre les violences basées sur le genre", d1d: "Écoute, orientation et accompagnement des femmes victimes et de leur entourage.",
+      d2t: "Autonomisation économique", d2d: "Formations et soutien aux projets pour reprendre son indépendance.",
+      d3t: "Accès à la justice", d3d: "Information juridique et accompagnement dans les démarches, loi 58-2017.",
+      d4t: "Plaidoyer", d4d: "Sensibiliser et faire évoluer les lois et les pratiques.",
+      more: "En savoir plus", exemple: "Exemple",
+      projTitle: "Projets à la une", projLead: "Exemples de présentation : les vrais projets seront saisis par l'équipe de Kadirat.",
+      p1t: "Écoute et orientation à Ben Arous", p1d: "Un espace d'accueil pour informer et orienter les femmes victimes de violences.",
+      p2t: "Femmes entrepreneures", p2d: "Formations et accompagnement pour lancer une activité génératrice de revenus.",
+      p3t: "Connaître la loi 58-2017", p3d: "Ateliers de sensibilisation sur la loi relative à l'élimination de la violence à l'égard des femmes.",
+      newsTitle: "Actualités et événements",
+      n1date: "25 novembre", n1t: "16 jours d'activisme contre les violences", n1d: "Programme des activités de sensibilisation (exemple).",
+      n2date: "Prochainement", n2t: "Atelier juridique ouvert au public", n2d: "Vos droits face aux violences, expliqués simplement (exemple).",
+      n3date: "Appel en cours", n3t: "Appel à candidatures : formatrices", n3d: "Date limite affichée, retrait automatique à échéance (exemple).",
+      resTitle: "Ressources", resLead: "Guides, rapports et vidéos à consulter ou télécharger, classés par thème et par langue.",
+      r1t: "Guide : comprendre la loi 58-2017", r1d: "Guide juridique · exemple", r2t: "Rapport d'activité", r2d: "Rapport annuel · exemple", r3t: "Vidéo de sensibilisation", r3d: "Lecture sans cookies · exemple", video: "Vidéo",
+      partTitle: "Partenaires et bailleurs", logo: "Logo partenaire",
+      nlTitle: "Restez informé·e", nlText: "Une lettre par mois. Seule votre adresse email est demandée, et elle reste sur le site de Kadirat.", nlLabel: "Adresse email", nlBtn: "S'inscrire", nlMsg: "Prototype : aucune donnée n'est envoyée.",
+      back: "← Retour à l'accueil", helpTitle: "Besoin d'aide ?", helpIntro: "Vous n'êtes pas seule. Ces services peuvent vous écouter et vous orienter, gratuitement et en toute confidentialité.",
+      h1t: "Ligne verte violences faites aux femmes", h1d: "Gratuit, écoute et orientation", h2t: "Police secours", h2d: "En cas de danger immédiat", h3t: "SAMU", h3d: "Urgence médicale", h4t: "Association Kadirat", h4d: "Accueil et accompagnement, numéro d'exemple",
+      numNote: "Prototype : tous les numéros sont à vérifier avec Kadirat avant la mise en ligne.",
+      safeTitle: "Naviguer en sécurité",
+      t1: "Le bouton « Quitter le site » ou la touche Échap vous emmène immédiatement sur une page neutre.",
+      t2: "Utilisez la navigation privée pour ne laisser aucune trace dans l'historique.",
+      t3: "Si vous ne pouvez pas, effacez l'historique de votre navigateur après votre visite.",
+      t4: "Si votre téléphone est surveillé ou partagé, appelez depuis un autre appareil si possible.",
+      footAbout: "Association féministe tunisienne basée à Ben Arous, engagée contre les violences basées sur le genre.", footHelp: "Besoin d'aide maintenant ?", footInfo: "Informations",
+      legal: "Mentions légales", privacy: "Politique de confidentialité", noTrack: "Ce site n'utilise aucun cookie publicitaire."
+    },
+    ar: {
+      proto: "نموذج أولي غير رسمي: مقترح موقع لجمعية قادرات في إطار طلب عروض. المحتوى والأرقام للتوضيح فقط.",
+      exit: "مغادرة الموقع", exitHint: "أو زر Échap", menu: "القائمة",
+      brand: "قادرات", brandTag: "جمعية نسوية · بن عروس",
+      navAbout: "من نحن", navActions: "أنشطتنا", navResources: "الموارد", navNews: "الأخبار", navOpps: "الفرص", navContact: "اتصلي بنا", navHelp: "هل تحتاجين مساعدة؟",
+      heroTitle: "معاً ضد العنف المسلط على النساء",
+      heroText: "تستمع قادرات إلى النساء ضحايا العنف وتوجههن وترافقهن، وتدافع عن حقوقهن وتدعم استقلاليتهن الاقتصادية.",
+      ctaHelp: "هل تحتاجين مساعدة؟", ctaActions: "اكتشفي أنشطتنا",
+      hcTitle: "هل أنتِ في خطر أو تحتاجين إلى من يستمع إليكِ؟", hcText: "خط أخضر مجاني للنساء ضحايا العنف (الرقم في انتظار التأكيد).", hcLink: "كل الأرقام المفيدة ونصائح الأمان",
+      domainsTitle: "مجالات تدخلنا", domainsLead: "أربعة محاور عمل بالشراكة مع شركاء وطنيين ودوليين.",
+      d1t: "مناهضة العنف القائم على النوع الاجتماعي", d1d: "الاستماع والتوجيه ومرافقة النساء الضحايا ومحيطهن.",
+      d2t: "التمكين الاقتصادي", d2d: "تكوين ودعم المشاريع لاستعادة الاستقلالية.",
+      d3t: "النفاذ إلى العدالة", d3d: "معلومات قانونية ومرافقة في الإجراءات، القانون عدد 58 لسنة 2017.",
+      d4t: "المناصرة", d4d: "التحسيس والعمل على تطوير القوانين والممارسات.",
+      more: "اقرئي المزيد", exemple: "مثال",
+      projTitle: "مشاريع مميزة", projLead: "أمثلة للعرض: سيقوم فريق قادرات بإدخال المشاريع الحقيقية.",
+      p1t: "الاستماع والتوجيه في بن عروس", p1d: "فضاء استقبال لإعلام النساء ضحايا العنف وتوجيههن.",
+      p2t: "نساء رائدات أعمال", p2d: "تكوين ومرافقة لإطلاق نشاط مدرّ للدخل.",
+      p3t: "التعريف بالقانون 58-2017", p3d: "ورشات تحسيسية حول القانون المتعلق بالقضاء على العنف ضد المرأة.",
+      newsTitle: "الأخبار والفعاليات",
+      n1date: "25 نوفمبر", n1t: "16 يوماً من النضال ضد العنف", n1d: "برنامج الأنشطة التحسيسية (مثال).",
+      n2date: "قريباً", n2t: "ورشة قانونية مفتوحة للعموم", n2d: "حقوقكِ في مواجهة العنف بكل بساطة (مثال).",
+      n3date: "طلب مفتوح", n3t: "طلب ترشحات: مكوّنات", n3d: "آخر أجل ظاهر وسحب آلي عند انتهائه (مثال).",
+      resTitle: "الموارد", resLead: "أدلة وتقارير وفيديوهات للاطلاع أو التحميل، مصنفة حسب المحور واللغة.",
+      r1t: "دليل: فهم القانون 58-2017", r1d: "دليل قانوني · مثال", r2t: "تقرير النشاط", r2d: "التقرير السنوي · مثال", r3t: "فيديو تحسيسي", r3d: "تشغيل دون ملفات تعريف الارتباط · مثال", video: "فيديو",
+      partTitle: "الشركاء والممولون", logo: "شعار شريك",
+      nlTitle: "ابقي على اطلاع", nlText: "رسالة واحدة في الشهر. نطلب بريدك الإلكتروني فقط، ويبقى على موقع قادرات.", nlLabel: "البريد الإلكتروني", nlBtn: "اشتراك", nlMsg: "نموذج أولي: لا يتم إرسال أي بيانات.",
+      back: "→ العودة إلى الصفحة الرئيسية", helpTitle: "هل تحتاجين مساعدة؟", helpIntro: "لستِ وحدكِ. يمكن لهذه الخدمات أن تستمع إليكِ وتوجهكِ مجاناً وبكل سرية.",
+      h1t: "الخط الأخضر لمناهضة العنف ضد المرأة", h1d: "مجاني، استماع وتوجيه", h2t: "النجدة", h2d: "في حالة خطر فوري", h3t: "الإسعاف", h3d: "طوارئ طبية", h4t: "جمعية قادرات", h4d: "استقبال ومرافقة، رقم للتوضيح",
+      numNote: "نموذج أولي: يجب التثبت من كل الأرقام مع قادرات قبل النشر.",
+      safeTitle: "التصفح بأمان",
+      t1: "زر «مغادرة الموقع» أو زر Échap ينقلكِ فوراً إلى صفحة محايدة.",
+      t2: "استعملي التصفح الخاص حتى لا يبقى أي أثر في السجل.",
+      t3: "إن لم يكن ذلك ممكناً، امسحي سجل المتصفح بعد زيارتكِ.",
+      t4: "إذا كان هاتفكِ مراقباً أو مشتركاً، اتصلي من جهاز آخر إن أمكن.",
+      footAbout: "جمعية نسوية تونسية مقرها بن عروس، ملتزمة بمناهضة العنف القائم على النوع الاجتماعي.", footHelp: "هل تحتاجين مساعدة الآن؟", footInfo: "معلومات",
+      legal: "البيانات القانونية", privacy: "سياسة الخصوصية", noTrack: "لا يستعمل هذا الموقع أي ملفات تعريف ارتباط إشهارية."
+    },
+    en: {
+      proto: "Unofficial prototype: a website proposal for the Kadirat Association, made for a call for tenders. Sample content and numbers.",
+      exit: "Quick exit", exitHint: "or press Esc", menu: "Menu",
+      brand: "Kadirat", brandTag: "Feminist association · Ben Arous",
+      navAbout: "About us", navActions: "Our work", navResources: "Resources", navNews: "News", navOpps: "Opportunities", navContact: "Contact", navHelp: "Need help?",
+      heroTitle: "Together against violence towards women",
+      heroText: "Kadirat listens to, guides and supports women survivors of violence, defends their rights and supports their economic independence.",
+      ctaHelp: "Need help?", ctaActions: "Discover our work",
+      hcTitle: "Are you in danger or do you need someone to listen?", hcText: "Free helpline for women survivors of violence (number to be confirmed).", hcLink: "All useful numbers and safety tips",
+      domainsTitle: "What we do", domainsLead: "Four areas of work, carried out with national and international partners.",
+      d1t: "Ending gender-based violence", d1d: "Listening, guidance and support for survivors and their families.",
+      d2t: "Economic empowerment", d2d: "Training and project support to regain independence.",
+      d3t: "Access to justice", d3d: "Legal information and support with procedures, Law 58-2017.",
+      d4t: "Advocacy", d4d: "Raising awareness and changing laws and practices.",
+      more: "Read more", exemple: "Sample",
+      projTitle: "Featured projects", projLead: "Sample layout: the real projects will be added by the Kadirat team.",
+      p1t: "Listening and guidance in Ben Arous", p1d: "A welcoming space to inform and guide women survivors of violence.",
+      p2t: "Women entrepreneurs", p2d: "Training and support to start an income-generating activity.",
+      p3t: "Knowing Law 58-2017", p3d: "Awareness workshops on the law on eliminating violence against women.",
+      newsTitle: "News and events",
+      n1date: "25 November", n1t: "16 days of activism against violence", n1d: "Programme of awareness activities (sample).",
+      n2date: "Coming soon", n2t: "Public legal workshop", n2d: "Your rights against violence, explained simply (sample).",
+      n3date: "Open call", n3t: "Call for applications: trainers", n3d: "Deadline shown, removed automatically when it passes (sample).",
+      resTitle: "Resources", resLead: "Guides, reports and videos to read or download, sorted by topic and language.",
+      r1t: "Guide: understanding Law 58-2017", r1d: "Legal guide · sample", r2t: "Activity report", r2d: "Annual report · sample", r3t: "Awareness video", r3d: "Cookie-free playback · sample", video: "Video",
+      partTitle: "Partners and donors", logo: "Partner logo",
+      nlTitle: "Stay informed", nlText: "One letter a month. We only ask for your email address, and it stays on the Kadirat website.", nlLabel: "Email address", nlBtn: "Subscribe", nlMsg: "Prototype: no data is sent.",
+      back: "← Back to home", helpTitle: "Need help?", helpIntro: "You are not alone. These services can listen and guide you, free of charge and in confidence.",
+      h1t: "Helpline for violence against women", h1d: "Free, listening and guidance", h2t: "Police emergency", h2d: "If you are in immediate danger", h3t: "Ambulance (SAMU)", h3d: "Medical emergency", h4t: "Kadirat Association", h4d: "Welcome and support, sample number",
+      numNote: "Prototype: all numbers must be checked with Kadirat before going live.",
+      safeTitle: "Browse safely",
+      t1: "The “Quick exit” button or the Esc key takes you straight to a neutral page.",
+      t2: "Use private browsing so nothing is left in your history.",
+      t3: "If you can't, clear your browser history after your visit.",
+      t4: "If your phone is monitored or shared, call from another device if you can.",
+      footAbout: "Tunisian feminist association based in Ben Arous, working against gender-based violence.", footHelp: "Need help now?", footInfo: "Information",
+      legal: "Legal notice", privacy: "Privacy policy", noTrack: "This site uses no advertising cookies."
+    }
+  };
+
+  var current = 'fr';
+  function setLang(lang) {
+    if (!T[lang]) lang = 'fr';
+    current = lang;
+    var dict = T[lang];
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      var v = dict[el.getAttribute('data-i18n')];
+      if (v != null) el.textContent = v;
+    });
+    document.querySelectorAll('.langs button').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-lang') === lang ? 'true' : 'false');
+    });
+    var msg = document.getElementById('nlMsg');
+    if (msg.textContent) msg.textContent = dict.nlMsg;
+    try { localStorage.setItem('kadirat-lang', lang); } catch (e) {}
+  }
+  document.querySelectorAll('.langs button').forEach(function (b) {
+    b.addEventListener('click', function () { setLang(b.getAttribute('data-lang')); });
+  });
+  var saved = null;
+  try { saved = localStorage.getItem('kadirat-lang'); } catch (e) {}
+  setLang(saved || 'fr');
+
+  // Sortie rapide : remplace la page dans l'historique et part vers une page neutre
+  function quickExit(e) {
+    if (e) e.preventDefault();
+    document.body.style.display = 'none';
+    window.location.replace('https://www.google.com/search?q=m%C3%A9t%C3%A9o+tunis');
+  }
+  document.getElementById('exit').addEventListener('click', quickExit);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') quickExit(e); });
+
+  // Vues : accueil / besoin d'aide
+  function route() {
+    var help = location.hash === '#aide';
+    document.getElementById('view-home').hidden = help;
+    document.getElementById('view-help').hidden = !help;
+    if (help) window.scrollTo(0, 0);
+    nav.classList.remove('open'); burger.setAttribute('aria-expanded', 'false');
+  }
+  var nav = document.getElementById('nav'), burger = document.getElementById('burger');
+  burger.addEventListener('click', function () {
+    var open = nav.classList.toggle('open');
+    burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  window.addEventListener('hashchange', route);
+  route();
+
+  // Newsletter : démonstration uniquement
+  document.getElementById('nl').addEventListener('submit', function (e) {
+    e.preventDefault();
+    document.getElementById('nlMsg').textContent = T[current].nlMsg;
+  });
+})();
+</script>
+</body>
+</html>
